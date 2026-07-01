@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pl" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1080px; height:1920px; overflow:hidden;
+    background:linear-gradient(170deg,#aebed8,#8e9ec4 45%,#b9a6c4);
+    font-family:'Inter','Roboto',sans-serif; -webkit-font-smoothing:antialiased; }
+  .date { position:absolute; top:200px; left:0; right:0; text-align:center;
+    color:rgba(255,255,255,.92); font-size:44px; font-weight:600; }
+  .clock { position:absolute; top:264px; left:0; right:0; text-align:center; color:#fff;
+    font-size:230px; font-weight:600; letter-spacing:-.02em; line-height:1;
+    text-shadow:0 6px 60px rgba(0,0,0,.14); }
+  .card { position:absolute; left:48px; right:48px; top:640px; display:flex; gap:34px;
+    align-items:center; background:rgba(255,255,255,.5); border-radius:52px;
+    padding:40px 46px; opacity:0; }
+  .card .ic { width:104px; height:104px; border-radius:26px; background:#111114; flex:none;
+    display:flex; align-items:center; justify-content:center; color:#E89074;
+    font-size:46px; font-weight:800; }
+  .card b { display:block; font-size:40px; color:#1c1c22; }
+  .card span { font-size:34px; color:rgba(28,28,34,.72); }
+  .circ { position:absolute; bottom:120px; width:128px; height:128px; border-radius:50%;
+    background:rgba(255,255,255,.32); display:flex; align-items:center;
+    justify-content:center; font-size:50px; }
+  .bar { position:absolute; bottom:44px; left:50%; transform:translateX(-50%);
+    width:340px; height:14px; border-radius:14px; background:rgba(255,255,255,.88); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="6"
+     data-width="1080" data-height="1920">
+  <div class="date">środa, 11 czerwca</div>      <!-- EDYTUJ -->
+  <div class="clock">9:41</div>
+  <div class="card" id="card">
+    <div class="ic">M</div>
+    <div><b>Motion Pack</b><span>twoje szablony są gotowe</span></div>   <!-- EDYTUJ -->
+  </div>
+  <div class="circ" style="left:80px">🔦</div>
+  <div class="circ" style="right:80px">📷</div>
+  <div class="bar"></div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused:true });
+
+  tl.fromTo('.clock', { opacity:0, scale:.95 },
+      { opacity:1, scale:1, duration:.7, ease:'power2.out', immediateRender:false }, .2)
+    .fromTo('.date', { opacity:0 }, { opacity:1, duration:.5, immediateRender:false }, .4)
+    .fromTo('#card', { opacity:0, y:-180, scale:.92 },
+      { opacity:1, y:0, scale:1, duration:.65, ease:'back.out(1.5)', immediateRender:false }, 1.4)
+    .fromTo('#card .ic', { rotate:0 }, { rotate:-12, duration:.12, yoyo:true, repeat:3,
+      ease:'sine.inOut', immediateRender:false }, 2.1);
+
+  window.__timelines['main'] = tl;
+  document.addEventListener('pointerdown', () => tl.play(0));
+</script>
+</body>
+</html>

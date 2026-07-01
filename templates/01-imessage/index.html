@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pl" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1080px; height:1920px; overflow:hidden; background:#f2f2f6;
+    font-family:'Inter', 'Roboto', sans-serif;
+    -webkit-font-smoothing:antialiased; }
+
+  /* ===== pasek górny czatu ===== */
+  .top { position:absolute; top:0; left:0; right:0; display:flex; flex-direction:column;
+    align-items:center; padding:64px 40px 36px; background:rgba(249,249,251,.96);
+    border-bottom:2px solid rgba(0,0,0,.08); z-index:2; }
+  .time { position:absolute; left:56px; top:64px; font-size:40px; font-weight:700; color:#111; }
+  .ava { width:120px; height:120px; border-radius:50%; display:flex; align-items:center;
+    justify-content:center; color:#fff; font-weight:700; font-size:52px;
+    background:linear-gradient(135deg,#b9bec7,#8f96a3); }
+  .name { font-size:32px; color:#6e6e76; margin-top:14px; }
+
+  /* ===== dymki ===== */
+  .flow { position:absolute; left:48px; right:48px; bottom:380px; display:flex;
+    flex-direction:column; gap:26px; }
+  .bub { max-width:82%; padding:30px 42px; border-radius:54px; font-size:46px;
+    line-height:1.35; opacity:0; width:fit-content; }
+  .bub.in  { background:#e9e9eb; color:#000; align-self:flex-start;
+    border-bottom-left-radius:16px; transform-origin:bottom left; }
+  .bub.out { background:#0a84ff; color:#fff; align-self:flex-end;
+    border-bottom-right-radius:16px; transform-origin:bottom right; }
+  .typing { display:flex; gap:10px; padding:34px 44px; background:#e9e9eb;
+    border-radius:54px; border-bottom-left-radius:16px; align-self:flex-start;
+    opacity:0; width:max-content; }
+  .typing i { width:20px; height:20px; border-radius:50%; background:#9a9aa2; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="8"
+     data-width="1080" data-height="1920">
+
+  <div class="top">
+    <div class="time">9:41</div>
+    <div class="ava">M</div>          <!-- EDYTUJ: inicjał rozmówcy -->
+    <div class="name">Marek ›</div>   <!-- EDYTUJ: imię rozmówcy -->
+  </div>
+
+  <!-- EDYTUJ: treść rozmowy (in = szary rozmówca, out = niebieski ty) -->
+  <div class="flow" id="flow">
+    <div class="bub in">jak ty robisz te animacje??</div>
+    <div class="typing"><i></i><i></i><i></i></div>
+    <div class="bub out">claude code</div>
+    <div class="bub in">czekaj, co</div>
+    <div class="bub out">darmowa paczka. serio 🔥</div>
+  </div>
+
+</div>
+
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true });
+
+  const bubs = Array.from(document.querySelectorAll('#flow .bub'));
+  const typ  = document.querySelector('#flow .typing');
+
+  /* EDYTUJ: momenty wejścia kolejnych dymków (sekundy) */
+  const slots = [0.4, 1.7, 2.7, 3.9, 5.1];
+
+  tl.set(bubs, { opacity:0, scale:.6, display:'none' }, 0)
+    .set(typ,  { opacity:0, display:'none' }, 0);
+
+  bubs.forEach((b, i) => {
+    tl.set(b, { display:'block' }, slots[i])
+      .fromTo(b, { opacity:0, scale:.6, y:24 },
+        { opacity:1, scale:1, y:0, duration:.4, ease:'back.out(1.8)', immediateRender:false },
+        slots[i]);
+  });
+
+  /* kropki "pisze..." przed pierwszą odpowiedzią */
+  tl.set(typ, { display:'flex' }, 0.95)
+    .fromTo(typ, { opacity:0 }, { opacity:1, duration:.2, immediateRender:false }, 0.95)
+    .to(typ.children, { y:-10, duration:.22, stagger:.09, yoyo:true, repeat:1 }, 1.05)
+    .to(typ, { opacity:0, duration:.15 }, 2.35)
+    .set(typ, { display:'none' }, 2.55);
+
+  window.__timelines['main'] = tl;
+  /* podgląd w przeglądarce: kliknij, żeby odtworzyć (render ignoruje to) */
+  document.addEventListener('pointerdown', () => tl.play(0));
+</script>
+</body>
+</html>

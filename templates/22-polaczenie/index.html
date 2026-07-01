@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pl" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1080px; height:1920px; overflow:hidden; background:#f6f6f8;
+    font-family:'Inter','Roboto',sans-serif; -webkit-font-smoothing:antialiased; }
+  .c { position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; }
+  .ava { width:240px; height:240px; border-radius:50%; position:relative;
+    background:linear-gradient(135deg,#C8654B,#E89074); display:flex;       /* EDYTUJ: kolory awatara */
+    align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:90px; }
+  .ring { position:absolute; inset:0; border-radius:50%; border:6px solid #E89074; opacity:0; }
+  .nm { font-size:62px; font-weight:800; margin-top:52px; color:#111; }
+  .sub { font-size:40px; color:#a8a8b0; font-weight:500; margin-top:10px; }
+  .btns { display:flex; gap:160px; margin-top:110px; }
+  .btn { width:170px; height:170px; border-radius:50%; display:flex; align-items:center;
+    justify-content:center; font-size:66px; color:#fff; font-weight:700; }
+  .no { background:#ff3b30; }
+  .yes { background:#34c759; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="5"
+     data-width="1080" data-height="1920">
+  <div class="c">
+    <div class="ava" id="ava">C<div class="ring"></div><div class="ring"></div></div>  <!-- EDYTUJ: inicjał -->
+    <div class="nm">Claude Code</div>          <!-- EDYTUJ: kto dzwoni -->
+    <div class="sub">połączenie przychodzące…</div>
+    <div class="btns">
+      <div class="btn no">✕</div>
+      <div class="btn yes" id="yes">✆</div>
+    </div>
+  </div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused:true });
+
+  /* dzwonienie: wibracja awatara (2 serie) + ringi + pulsujący zielony */
+  [0.3, 2.2].forEach(t0 => {
+    tl.fromTo('#ava', { rotate:0 }, { rotate:9, duration:.08, yoyo:true, repeat:7,
+      ease:'sine.inOut', immediateRender:false }, t0);
+  });
+  document.querySelectorAll('.ring').forEach((r, i) => {
+    [0.2, 1.4, 2.6, 3.8].forEach((t0, k) => {
+      tl.fromTo(r, { opacity:.8, scale:1 },
+        { opacity:0, scale:2.3, duration:1, ease:'power1.out', immediateRender:false },
+        t0 + i * .5);
+    });
+  });
+  [0.5, 1.7, 2.9].forEach(t0 => {
+    tl.fromTo('#yes', { scale:1 }, { scale:1.16, duration:.4, yoyo:true, repeat:1,
+      ease:'sine.inOut', immediateRender:false }, t0);
+  });
+
+  window.__timelines['main'] = tl;
+  document.addEventListener('pointerdown', () => tl.play(0));
+</script>
+</body>
+</html>

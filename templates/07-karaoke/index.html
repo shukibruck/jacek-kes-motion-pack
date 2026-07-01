@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pl" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1080px; height:1920px; overflow:hidden; background:transparent;
+    font-family:'Inter','Roboto',sans-serif; -webkit-font-smoothing:antialiased; }
+  /* tło podglądowe — przy nakładaniu na wideo USUŃ background z .bg */
+  .bg { position:absolute; inset:0; background:#202024; }
+  .c { position:absolute; left:0; right:0; bottom:560px; display:flex; justify-content:center; }
+  .line { display:flex; flex-wrap:wrap; gap:18px; justify-content:center; max-width:880px; }
+  .w { font-weight:800; font-size:74px; text-transform:uppercase; letter-spacing:.01em;
+    color:#fff; padding:8px 22px; border-radius:18px;
+    text-shadow:0 4px 24px rgba(0,0,0,.55); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="5"
+     data-width="1080" data-height="1920">
+  <div class="bg"></div>
+  <div class="c"><div class="line" id="line"></div></div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused:true });
+
+  /* EDYTUJ: słowa + czasy [tekst, start, koniec]. Aktywne słowo dostaje czerwoną pigułę. */
+  const WORDS = [
+    ['te',        .3,  .65],
+    ['napisy',    .65, 1.15],
+    ['robią',    1.15, 1.6],
+    ['się',      1.6,  2.0],
+    ['SAME',     2.0,  2.8],
+  ];
+  const ACTIVE = '#ff2e4c';   /* EDYTUJ: kolor aktywnego słowa */
+
+  const line = document.querySelector('#line');
+  WORDS.forEach(([txt]) => {
+    const s = document.createElement('span');
+    s.className = 'w'; s.textContent = txt; line.appendChild(s);
+  });
+
+  document.querySelectorAll('#line .w').forEach((w, i) => {
+    const [, t0, t1] = WORDS[i];
+    tl.fromTo(w, { backgroundColor:'rgba(255,46,76,0)' },
+        { backgroundColor:ACTIVE, duration:.1, immediateRender:false }, t0)
+      .to(w, { backgroundColor:'rgba(255,46,76,0)', duration:.12,
+        immediateRender:false }, t1);
+    if (i === WORDS.length - 1)
+      tl.fromTo(w, { scale:1 }, { scale:1.18, duration:.16, yoyo:true, repeat:1,
+        ease:'power2.out', immediateRender:false }, t0);
+  });
+
+  window.__timelines['main'] = tl;
+  document.addEventListener('pointerdown', () => tl.play(0));
+</script>
+</body>
+</html>

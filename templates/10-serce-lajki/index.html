@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pl" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1080px; height:1920px; overflow:hidden; background:#ffffff;
+    font-family:'Inter','Roboto',sans-serif; -webkit-font-smoothing:antialiased; }
+  .c { position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:44px; }
+  .hw { position:relative; width:260px; height:260px; }
+  .hw svg { width:100%; height:100%; overflow:visible; }
+  .cnt { font-size:60px; font-weight:700; color:#111; font-variant-numeric:tabular-nums; }
+  .cnt span { color:#a8a8b0; font-weight:500; font-size:42px; }
+  .p { position:absolute; left:50%; top:40%; font-size:46px; opacity:0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="5"
+     data-width="1080" data-height="1920">
+  <div class="c">
+    <div class="hw" id="hw">
+      <svg viewBox="0 0 24 24">
+        <path id="hp" d="M12 21s-7.5-4.9-10-9.5C.5 8 2.5 4.5 6 4.5c2.2 0 3.7 1.2 4.5 2.6.8-1.4 2.3-2.6 4.5-2.6 3.5 0 5.5 3.5 4 7-2.5 4.6-10 9.5-10 9.5z" fill="#e3e3e8"/>
+      </svg>
+    </div>
+    <div class="cnt"><span id="n">1 024</span> <span>polubień</span></div>  <!-- EDYTUJ -->
+  </div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused:true });
+
+  const BASE = 1024;   /* EDYTUJ: liczba startowa */
+  const wrap = document.querySelector('#hw');
+  const cnt = document.querySelector('#n');
+
+  /* mini-serduszka (pozycje stałe = deterministyczny render) */
+  const P = [[-140,-180],[120,-220],[-40,-260],[170,-120],[-190,-90],[60,-300]];
+  P.forEach(() => {
+    const s = document.createElement('span');
+    s.className = 'p'; s.textContent = '❤️'; wrap.appendChild(s);
+  });
+
+  tl.fromTo('.hw', { scale:1 }, { scale:.82, duration:.18, ease:'power2.in',
+      immediateRender:false }, .5)
+    .set('#hp', { fill:'#ff3040' }, .7)
+    .to('.hw', { scale:1.2, duration:.35, ease:'back.out(3)' }, .7)
+    .to('.hw', { scale:1, duration:.3 }, 1.1)
+    .set(cnt, { textContent: (BASE + 1).toLocaleString('pl-PL') }, .8)
+    .fromTo('.cnt', { scale:1 }, { scale:1.1, duration:.16, yoyo:true, repeat:1,
+      immediateRender:false }, .8);
+
+  document.querySelectorAll('.p').forEach((p, i) => {
+    tl.fromTo(p, { opacity:1, x:0, y:0, scale:.6 },
+      { opacity:0, x:P[i][0], y:P[i][1], scale:1.15, duration:1.1,
+        ease:'power2.out', immediateRender:false }, .75 + i * .06);
+  });
+
+  window.__timelines['main'] = tl;
+  document.addEventListener('pointerdown', () => tl.play(0));
+</script>
+</body>
+</html>

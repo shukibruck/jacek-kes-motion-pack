@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pl" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1080px; height:1920px; overflow:hidden; background:#f3eee2;
+    font-family:'Inter','Roboto',sans-serif; -webkit-font-smoothing:antialiased; }
+  svg { position:absolute; inset:0; width:100%; height:100%; }
+  .pill { position:absolute; left:50%; top:36%; transform:translateX(-50%);
+    background:#0b0b0f; color:#fff; font-size:52px; font-weight:700;
+    padding:30px 56px; border-radius:999px; box-shadow:0 30px 80px rgba(0,0,0,.3);
+    opacity:0; white-space:nowrap; }
+  .pill b { color:#6db1ff; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="6"
+     data-width="1080" data-height="1920">
+
+  <svg viewBox="0 0 270 480" preserveAspectRatio="xMidYMid slice">
+    <rect width="270" height="480" fill="#f3eee2"/>
+    <rect x="-20" y="392" width="320" height="120" fill="#bcd9ea"/>
+    <rect x="16" y="60" width="74" height="58" rx="8" fill="#cfe3c2"/>
+    <rect x="186" y="208" width="68" height="74" rx="8" fill="#cfe3c2"/>
+    <g stroke="#ffffff" stroke-width="9" opacity=".95">
+      <line x1="0" y1="140" x2="270" y2="140"/><line x1="0" y1="250" x2="270" y2="250"/>
+      <line x1="0" y1="356" x2="270" y2="356"/><line x1="62" y1="0" x2="62" y2="480"/>
+      <line x1="140" y1="0" x2="140" y2="480"/><line x1="218" y1="0" x2="218" y2="480"/>
+    </g>
+    <g stroke="#ffffff" stroke-width="4" opacity=".7">
+      <line x1="0" y1="86" x2="270" y2="86"/><line x1="0" y1="196" x2="270" y2="196"/>
+      <line x1="0" y1="306" x2="270" y2="306"/><line x1="101" y1="0" x2="101" y2="480"/>
+      <line x1="179" y1="0" x2="179" y2="480"/>
+    </g>
+    <line x1="0" y1="140" x2="270" y2="140" stroke="#f7d860" stroke-width="9"/>
+    <path id="route" d="M 62 432 L 62 356 L 140 356 L 140 250 L 218 250 L 218 140 L 179 140 L 179 86"
+      fill="none" stroke="#0a84ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"
+      pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+    <circle id="start" cx="62" cy="432" r="9" fill="#fff" stroke="#0a84ff" stroke-width="4" opacity="0"/>
+    <g id="pin" opacity="0">
+      <circle cx="179" cy="86" r="11" fill="#ff3b30"/>
+      <circle cx="179" cy="86" r="4.5" fill="#fff"/>
+    </g>
+  </svg>
+
+  <div class="pill" id="pill"><b>12 min</b> · najszybsza trasa</div>  <!-- EDYTUJ -->
+
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused:true });
+
+  tl.set('#route', { strokeDashoffset:100 }, 0)
+    .fromTo('#start', { opacity:0, scale:.4, transformOrigin:'center' },
+      { opacity:1, scale:1, duration:.35, ease:'back.out(2.5)', immediateRender:false }, .3)
+    .to('#route', { strokeDashoffset:0, duration:2.2, ease:'power2.inOut' }, .6)
+    .fromTo('#pin', { opacity:0, y:-16 },
+      { opacity:1, y:0, duration:.4, ease:'bounce.out', immediateRender:false }, 2.7)
+    .fromTo('#pill', { opacity:0, y:14, scale:.9 },
+      { opacity:1, y:0, scale:1, duration:.4, ease:'back.out(2)', immediateRender:false }, 3.0);
+
+  window.__timelines['main'] = tl;
+  document.addEventListener('pointerdown', () => tl.play(0));
+</script>
+</body>
+</html>

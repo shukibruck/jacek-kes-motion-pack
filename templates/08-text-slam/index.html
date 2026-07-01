@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pl" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1080px; height:1920px; overflow:hidden; background:#111114;
+    font-family:'Inter','Roboto',sans-serif; -webkit-font-smoothing:antialiased; }
+  .word { position:absolute; left:50%; top:50%; opacity:0; text-align:center;
+    font-weight:900; font-size:150px; letter-spacing:-.03em; line-height:1.04;
+    color:#fff; width:94%; }
+  .word em { font-style:normal; color:#0a84ff; }  /* EDYTUJ: kolor akcentu */
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="5"
+     data-width="1080" data-height="1920">
+  <!-- EDYTUJ: słowa hooka (każde wpada osobno; <em> = kolorowy akcent) -->
+  <div class="word">STOP</div>
+  <div class="word">SCROLLOWANIA</div>
+  <div class="word">to <em>za darmo</em></div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused:true });
+
+  const words = Array.from(document.querySelectorAll('.word'));
+  const HOLD = 1.35;   /* EDYTUJ: ile sekund słowo zostaje */
+
+  words.forEach((w, i) => {
+    const t = .25 + i * HOLD;
+    tl.fromTo(w,
+      { opacity:0, scale:2.4, rotate:(i % 2 ? 5 : -5), xPercent:-50, yPercent:-50 },
+      { opacity:1, scale:1, rotate:0, xPercent:-50, yPercent:-50,
+        duration:.34, ease:'back.out(2)', immediateRender:false }, t);
+    if (i < words.length - 1)
+      tl.to(w, { opacity:0, scale:.92, duration:.18, ease:'power2.in' }, t + HOLD - .18);
+  });
+
+  window.__timelines['main'] = tl;
+  document.addEventListener('pointerdown', () => tl.play(0));
+</script>
+</body>
+</html>

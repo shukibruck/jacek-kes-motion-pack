@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pl" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1080px; height:1920px; overflow:hidden; background:#f2f2f4;
+    font-family:'Inter','Roboto',sans-serif; -webkit-font-smoothing:antialiased; }
+  .c { position:absolute; inset:0; display:flex; align-items:center;
+    justify-content:center; padding:0 70px; }
+  .win { width:100%; background:#1b1b21; border-radius:36px; overflow:hidden;
+    box-shadow:0 70px 150px -40px rgba(17,24,39,.5); }
+  .bar { display:flex; align-items:center; gap:16px; padding:32px 38px; background:#26262d; }
+  .bar i { width:28px; height:28px; border-radius:50%; }
+  .bar i:nth-child(1){background:#ff5f57} .bar i:nth-child(2){background:#febc2e}
+  .bar i:nth-child(3){background:#28c840}
+  .bar span { margin-left:auto; font-family:'Roboto Mono',monospace; font-size:28px; color:#8b8b94; }
+  .body { padding:44px 44px 56px; font-family:'Roboto Mono',monospace; font-size:38px;
+    line-height:1.8; min-height:420px; color:#e8e8ee; }
+  .l1::before { content:'$ '; color:#6db1ff; }
+  .l2 { color:#4ade80; opacity:0; }
+  .l3 { color:#8b8b94; opacity:0; }
+  .cur { display:inline-block; width:22px; height:44px; background:#6db1ff;
+    vertical-align:-6px; margin-left:4px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="7"
+     data-width="1080" data-height="1920">
+  <div class="c">
+    <div class="win">
+      <div class="bar"><i></i><i></i><i></i><span>claude code</span></div>
+      <div class="body">
+        <div class="l1" id="l1"></div>
+        <div class="l2" id="l2">✓ gotowe · reel.mp4 · 4,2 s</div>      <!-- EDYTUJ -->
+        <div class="l3" id="l3">zero Premiere. zero CapCut.<span class="cur" id="cur"></span></div>  <!-- EDYTUJ -->
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused:true });
+
+  const CMD = 'claude "zmontuj moją rolkę"';   /* EDYTUJ: komenda */
+  const o = { i:0 };
+
+  tl.set('#l1', { textContent:'' }, 0).set(['#l2','#l3'], { opacity:0 }, 0)
+    .to(o, { i:CMD.length, duration:CMD.length/16, ease:'none',
+      onUpdate:() => { document.querySelector('#l1').textContent = CMD.slice(0, Math.round(o.i)); } }, .5)
+    .to('#l2', { opacity:1, duration:.25 }, '+=.6')
+    .to('#l3', { opacity:1, duration:.3 }, '+=.7');
+
+  /* kursor mruga przez całą scenę (deterministycznie, bez CSS animation) */
+  for (let t = 0; t < 7; t += .9) {
+    tl.set('#cur', { opacity:0 }, t + .45).set('#cur', { opacity:1 }, t + .9);
+  }
+
+  window.__timelines['main'] = tl;
+  document.addEventListener('pointerdown', () => tl.play(0));
+</script>
+</body>
+</html>

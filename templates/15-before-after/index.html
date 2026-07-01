@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pl" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1080px; height:1920px; overflow:hidden; background:#f4f4f6;
+    font-family:'Inter','Roboto',sans-serif; -webkit-font-smoothing:antialiased; }
+  .half { position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:26px; }
+  .t1 { font-size:36px; font-weight:600; letter-spacing:.2em; text-transform:uppercase;
+    color:#a8a8b0; }
+  .t2 { font-weight:900; font-size:120px; letter-spacing:-.03em; line-height:1.05;
+    text-align:center; }
+  .old { background:#f4f4f6; }
+  .old .t2 { color:#b9b9c0; text-decoration:line-through; text-decoration-thickness:10px;
+    text-decoration-color:#ff3040; }
+  .new { background:#ffffff; clip-path:inset(0 100% 0 0); }
+  .new .t1 { color:#7fb2e8; }
+  .new .t2 { color:#0a84ff; }
+  .div { position:absolute; top:0; bottom:0; left:0; width:10px; background:#0a84ff;
+    box-shadow:0 0 50px rgba(10,132,255,.5); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="6"
+     data-width="1080" data-height="1920">
+  <!-- EDYTUJ: lewa = przed, prawa = po -->
+  <div class="half old"><div class="t1">montaż ręczny</div><div class="t2">4 GODZINY</div></div>
+  <div class="half new" id="new"><div class="t1">z szablonami</div><div class="t2">4 MINUTY</div></div>
+  <div class="div" id="div"></div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused:true });
+
+  const o = { p:0 };
+  const setP = () => {
+    document.querySelector('#new').style.clipPath = `inset(0 ${100 - o.p}% 0 0)`;
+    document.querySelector('#div').style.left = o.p + '%';
+  };
+
+  tl.set(o, { p:0, onComplete:setP }, 0)
+    .to(o, { p:94, duration:1.4, ease:'power3.inOut', onUpdate:setP }, .7)
+    .to(o, { p:55, duration:.8, ease:'power2.inOut', onUpdate:setP }, 3.0)
+    .to(o, { p:100, duration:.9, ease:'power3.inOut', onUpdate:setP }, 4.6);
+
+  window.__timelines['main'] = tl;
+  document.addEventListener('pointerdown', () => tl.play(0));
+</script>
+</body>
+</html>

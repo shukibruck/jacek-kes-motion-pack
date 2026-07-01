@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pl" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1080px; height:1920px; overflow:hidden; background:#ffffff;
+    font-family:'Inter','Roboto',sans-serif; -webkit-font-smoothing:antialiased; }
+  .c { position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:64px; padding:0 90px; }
+  .q { font-size:84px; font-weight:800; text-align:center; line-height:1.2;
+    letter-spacing:-.02em; color:#111; }
+  .pill { width:100%; border:2px solid rgba(0,0,0,.08); border-radius:44px;
+    overflow:hidden; box-shadow:0 30px 80px rgba(17,24,39,.1); background:#fff; }
+  .opt { position:relative; padding:44px 52px; font-size:46px; font-weight:700;
+    overflow:hidden; color:#111; }
+  .opt + .opt { border-top:2px solid rgba(0,0,0,.07); }
+  .opt .fill { position:absolute; inset:0; transform-origin:left; transform:scaleX(0);
+    background:#e8f1ff; }
+  .opt .row { position:relative; display:flex; justify-content:space-between; align-items:center; }
+  .opt .pct { font-variant-numeric:tabular-nums; color:#a8a8b0; font-weight:600; }
+  .opt.win .pct { color:#0a84ff; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="5"
+     data-width="1080" data-height="1920">
+  <div class="c">
+    <div class="q">dalej montujesz<br>ręcznie?</div>     <!-- EDYTUJ: pytanie -->
+    <div class="pill">
+      <div class="opt win" id="o1"><div class="fill"></div>
+        <div class="row"><span>tak, godzinami 😩</span><span class="pct" id="v1">0%</span></div></div>
+      <div class="opt" id="o2"><div class="fill"></div>
+        <div class="row"><span>nie, mam automat</span><span class="pct" id="v2">0%</span></div></div>
+    </div>
+  </div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused:true });
+
+  const A = 87, B = 13;   /* EDYTUJ: wyniki procentowe */
+  const o1 = { v:0 }, o2 = { v:0 };
+
+  tl.set(['#o1 .fill','#o2 .fill'], { scaleX:0 }, 0)
+    .to('#o1 .fill', { scaleX:A/100, duration:1.3, ease:'power3.out' }, .5)
+    .to('#o2 .fill', { scaleX:B/100, duration:1.3, ease:'power3.out' }, .5)
+    .to(o1, { v:A, duration:1.3, ease:'power3.out',
+      onUpdate:() => { document.querySelector('#v1').textContent = Math.round(o1.v)+'%'; } }, .5)
+    .to(o2, { v:B, duration:1.3, ease:'power3.out',
+      onUpdate:() => { document.querySelector('#v2').textContent = Math.round(o2.v)+'%'; } }, .5)
+    .fromTo('#o1', { scale:1 }, { scale:1.03, duration:.18, yoyo:true, repeat:1,
+      ease:'power2.out', transformOrigin:'center', immediateRender:false }, 1.9);
+
+  window.__timelines['main'] = tl;
+  document.addEventListener('pointerdown', () => tl.play(0));
+</script>
+</body>
+</html>

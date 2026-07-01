@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pl" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1080px; height:1920px; overflow:hidden; background:#ffffff;
+    font-family:'Inter','Roboto',sans-serif; -webkit-font-smoothing:antialiased; }
+  .c { position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:28px; }
+  .num { font-size:300px; font-weight:800; letter-spacing:-.05em; line-height:1;
+    color:#111114; font-variant-numeric:tabular-nums; }
+  .num b { font-size:130px; font-weight:800; color:#0a84ff; margin-left:8px; } /* EDYTUJ: kolor akcentu */
+  .lbl { font-size:44px; font-weight:600; color:#8a8a92; letter-spacing:.04em; }
+  .chip { font-size:38px; font-weight:700; color:#0a84ff; background:rgba(10,132,255,.1);
+    padding:18px 40px; border-radius:999px; opacity:0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="5"
+     data-width="1080" data-height="1920">
+  <div class="c">
+    <div class="num"><span id="n">0</span><b></b></div>     <!-- EDYTUJ: w <b> daj jednostkę np. "s" albo zostaw puste -->
+    <div class="lbl">obserwujących</div>                     <!-- EDYTUJ: etykieta -->
+    <div class="chip" id="chip">+312 dzisiaj</div>           <!-- EDYTUJ: dopisek -->
+  </div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused:true });
+
+  const TARGET = 12847;            /* EDYTUJ: liczba docelowa */
+  const el = document.querySelector('#n');
+  const o = { v:0 };
+  const fmt = n => Math.round(n).toLocaleString('pl-PL');
+
+  tl.to(o, { v:TARGET, duration:2.2, ease:'power3.out',
+      onUpdate:() => { el.textContent = fmt(o.v); } }, .3)
+    .fromTo('.num', { scale:1 }, { scale:1.1, duration:.2, yoyo:true, repeat:1,
+      ease:'power2.out', immediateRender:false }, 2.4)
+    .fromTo('#chip', { opacity:0, y:20 }, { opacity:1, y:0, duration:.4,
+      ease:'back.out(2)', immediateRender:false }, 2.7);
+
+  window.__timelines['main'] = tl;
+  document.addEventListener('pointerdown', () => tl.play(0));
+</script>
+</body>
+</html>

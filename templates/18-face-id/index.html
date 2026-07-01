@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pl" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1080px; height:1920px; overflow:hidden; background:#ffffff;
+    font-family:'Inter','Roboto',sans-serif; -webkit-font-smoothing:antialiased; }
+  .c { position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:54px; }
+  .fid { width:300px; height:300px; border-radius:84px; border:12px solid #111;
+    position:relative; display:flex; align-items:center; justify-content:center;
+    background:#fff; }
+  .fid svg.face { width:190px; height:190px; }
+  .scan { position:absolute; left:28px; right:28px; top:36px; height:10px; border-radius:10px;
+    background:#0a84ff; opacity:0; box-shadow:0 0 44px rgba(10,132,255,.6); }
+  .ok { position:absolute; inset:-12px; display:flex; align-items:center; justify-content:center;
+    background:#fff; border-radius:84px; opacity:0; }
+  .ok svg { width:160px; height:160px; }
+  .txt { font-size:44px; font-weight:600; color:#55555e; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="5"
+     data-width="1080" data-height="1920">
+  <div class="c">
+    <div class="fid">
+      <svg class="face" viewBox="0 0 48 48" fill="none" stroke="#111" stroke-width="3.2" stroke-linecap="round">
+        <circle cx="16" cy="18" r="1.8" fill="#111" stroke="none"/>
+        <circle cx="32" cy="18" r="1.8" fill="#111" stroke="none"/>
+        <path d="M16 31c2.4 2.6 5.2 3.9 8 3.9s5.6-1.3 8-3.9"/>
+        <path d="M24 18v7c0 1.5-1 2.5-2.5 2.5"/>
+      </svg>
+      <div class="scan" id="scan"></div>
+      <div class="ok" id="ok">
+        <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#34c759"/>
+          <path d="M13 22.5l6 6 12-12" stroke="#fff" stroke-width="4" fill="none"
+            stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <div class="txt" id="txt">Face ID…</div>   <!-- EDYTUJ: teksty w skrypcie niżej -->
+  </div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused:true });
+
+  const TXT_SCAN = 'Face ID…';        /* EDYTUJ */
+  const TXT_OK   = 'odblokowane';     /* EDYTUJ */
+  const txt = document.querySelector('#txt');
+
+  tl.set('#ok', { opacity:0, scale:.6 }, 0)
+    .set('#scan', { opacity:0, top:36 }, 0)
+    .set(txt, { textContent: TXT_SCAN }, 0)
+    .to('#scan', { opacity:1, duration:.2 }, .5)
+    .to('#scan', { top:248, duration:.7, ease:'sine.inOut', yoyo:true, repeat:1 }, .7)
+    .to('#scan', { opacity:0, duration:.15 }, 2.15)
+    .to('#ok', { opacity:1, scale:1, duration:.4, ease:'back.out(2.2)' }, 2.35)
+    .set(txt, { textContent: TXT_OK }, 2.5);
+
+  window.__timelines['main'] = tl;
+  document.addEventListener('pointerdown', () => tl.play(0));
+</script>
+</body>
+</html>

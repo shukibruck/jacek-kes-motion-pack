@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pl" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1080px; height:1920px; overflow:hidden; background:#ffffff;
+    font-family:'Inter','Roboto',sans-serif; -webkit-font-smoothing:antialiased; }
+  .c { position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:64px; }
+  .qr { display:grid; grid-template-columns:repeat(13,46px); grid-auto-rows:46px; gap:10px; }
+  .qr i { background:#111114; border-radius:8px; opacity:0; }
+  .txt { font-size:50px; font-weight:700; color:#55555e; }
+  .txt b { color:#0a84ff; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="5"
+     data-width="1080" data-height="1920">
+  <div class="c">
+    <div class="qr" id="qr"></div>
+    <div class="txt" id="txt">zeskanuj → <b>darmowa paczka</b></div>   <!-- EDYTUJ -->
+  </div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused:true });
+
+  /* dekoracyjny QR (wzór deterministyczny; podmień na realny QR jeśli chcesz skanowalny) */
+  const qr = document.querySelector('#qr');
+  const N = 13;
+  const isFinder = (r, c) => {
+    const sq = [[0,0],[0,8],[8,0]];
+    for (const [r0,c0] of sq)
+      if (r>=r0 && r<r0+5 && c>=c0 && c<c0+5)
+        return (r===r0||r===r0+4||c===c0||c===c0+4) || (r===r0+2&&c===c0+2);
+    return null;
+  };
+  const cells = [];
+  for (let r=0;r<N;r++) for (let c=0;c<N;c++) {
+    const f = isFinder(r,c);
+    const fill = (f===null) ? (((r*31+c*17+r*c)%7)<3) : f;
+    if (fill) {
+      const i = document.createElement('i');
+      i.style.gridRow = r+1; i.style.gridColumn = c+1;
+      qr.appendChild(i); cells.push(i);
+    }
+  }
+
+  tl.set('#txt', { opacity:0, y:16 }, 0)
+    .fromTo(cells, { opacity:0, scale:.3 },
+      { opacity:1, scale:1, duration:.3, ease:'back.out(2)',
+        stagger:{ each:.018, from:'random' }, immediateRender:false }, .3)
+    .to('#txt', { opacity:1, y:0, duration:.45 }, 2.4);
+
+  window.__timelines['main'] = tl;
+  document.addEventListener('pointerdown', () => tl.play(0));
+</script>
+</body>
+</html>
